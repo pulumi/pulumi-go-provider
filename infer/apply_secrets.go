@@ -36,6 +36,11 @@ schema generation time already.`)
 	return resource.FromResourcePropertyValue(result).AsMap()
 }
 
+// withSecrets is applySecrets for callers that keep working on a [resource.PropertyMap].
+func withSecrets[T any](m resource.PropertyMap) resource.PropertyMap {
+	return resource.ToResourcePropertyValue(property.New(applySecrets[T](m))).ObjectValue()
+}
+
 // The object that controls secrets application.
 type secretsWalker struct{ errs []error }
 

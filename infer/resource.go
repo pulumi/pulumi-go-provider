@@ -1343,6 +1343,7 @@ func (rc *derivedResourceController[R, I, O]) Create(
 		return p.CreateResponse{}, fmt.Errorf("encoding resource properties: %w", err)
 	}
 
+	m = withSecrets[O](m)
 	setDeps, err := getDependencies(r, &input, &inferResp.Output, true /* isCreate */, req.DryRun)
 	if err != nil {
 		return p.CreateResponse{}, err
@@ -1351,7 +1352,7 @@ func (rc *derivedResourceController[R, I, O]) Create(
 
 	return p.CreateResponse{
 		ID:         inferResp.ID,
-		Properties: applySecrets[O](m),
+		Properties: resource.FromResourcePropertyValue(resource.NewProperty(m)).AsMap(),
 	}, err
 }
 
@@ -1443,6 +1444,7 @@ func (rc *derivedResourceController[R, I, O]) Read(
 		return p.ReadResponse{}, err
 	}
 
+	i, s = withSecrets[I](i), withSecrets[O](s)
 	setDeps, err := getDependencies(r, &inferResp.Inputs, &inferResp.State,
 		false /* isCreate */, false /* isPreview */)
 	if err != nil {
@@ -1452,8 +1454,8 @@ func (rc *derivedResourceController[R, I, O]) Read(
 
 	return p.ReadResponse{
 		ID:         inferResp.ID,
-		Properties: applySecrets[O](s),
-		Inputs:     applySecrets[I](i),
+		Properties: resource.FromResourcePropertyValue(resource.NewProperty(s)).AsMap(),
+		Inputs:     resource.FromResourcePropertyValue(resource.NewProperty(i)).AsMap(),
 	}, nil
 }
 
@@ -1510,6 +1512,7 @@ func (rc *derivedResourceController[R, I, O]) Update(
 	if err != nil {
 		return p.UpdateResponse{}, err
 	}
+	m = withSecrets[O](m)
 	setDeps, err := getDependencies(r, &news, &inferResp.Output, false /* isCreate */, req.DryRun)
 	if err != nil {
 		return p.UpdateResponse{}, err
@@ -1521,7 +1524,7 @@ func (rc *derivedResourceController[R, I, O]) Update(
 	)
 
 	return p.UpdateResponse{
-		Properties: applySecrets[O](m),
+		Properties: resource.FromResourcePropertyValue(resource.NewProperty(m)).AsMap(),
 	}, nil
 }
 

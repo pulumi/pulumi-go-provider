@@ -97,31 +97,32 @@ func (SecretOutputsDefaultRead) Create(
 	return SecretOutputs{}.Create(ctx, req)
 }
 
-// publicSecretOutputsState is the wire form of secretOutputsState, without any secrets.
-func publicSecretOutputsState(value string) property.Map {
-	creds := property.New(map[string]property.Value{
-		"user": property.New("u-" + value),
-		"key":  property.New("p-" + value),
-	})
-	return property.NewMap(map[string]property.Value{
-		"value":     property.New(value),
-		"token":     property.New("t-" + value),
-		"creds":     creds,
-		"credsList": property.New([]property.Value{creds}),
-		"credsMap":  property.New(map[string]property.Value{"k": creds}),
-	})
+// SecretOutputsNeverSecret has the same shape as SecretOutputs, but wires its top-level secret
+// output as never secret.
+type SecretOutputsNeverSecret struct{}
+
+func (SecretOutputsNeverSecret) Create(
+	ctx context.Context, req infer.CreateRequest[SecretOutputsArgs],
+) (infer.CreateResponse[SecretOutputsState], error) {
+	return SecretOutputs{}.Create(ctx, req)
 }
 
-// expectedSecretOutputsState is the wire form of secretOutputsState, with the tagged fields
-// marked as secret.
-func expectedSecretOutputsState(value string) property.Map {
+func (SecretOutputsNeverSecret) WireDependencies(
+	f infer.FieldSelector, _ *SecretOutputsArgs, state *SecretOutputsState,
+) {
+	f.OutputField(&state.Token).NeverSecret()
+}
+
+// secretOutputsWire is the wire form of secretOutputsState. If secret is true, the tagged fields
+// are marked as secret.
+func secretOutputsWire(value string, secret bool) property.Map {
 	creds := property.New(map[string]property.Value{
 		"user": property.New("u-" + value),
-		"key":  property.New("p-" + value).WithSecret(true),
+		"key":  property.New("p-" + value).WithSecret(secret),
 	})
 	return property.NewMap(map[string]property.Value{
 		"value":     property.New(value),
-		"token":     property.New("t-" + value).WithSecret(true),
+		"token":     property.New("t-" + value).WithSecret(secret),
 		"creds":     creds,
 		"credsList": property.New([]property.Value{creds}),
 		"credsMap":  property.New(map[string]property.Value{"k": creds}),
@@ -136,6 +137,7 @@ func secretOutputsProvider(t *testing.T) integration.Server {
 			Resources: []infer.InferredResource{
 				infer.Resource(SecretOutputs{}),
 				infer.Resource(SecretOutputsDefaultRead{}),
+				infer.Resource(SecretOutputsNeverSecret{}),
 			},
 			ModuleMap: map[tokens.ModuleName]tokens.ModuleName{"tests": "index"},
 		})),
@@ -156,7 +158,7 @@ func TestSecretOutputs(t *testing.T) {
 			Properties: inputs,
 		})
 		require.NoError(t, err)
-		assert.Equal(t, expectedSecretOutputsState("v"), resp.Properties)
+		assert.Equal(t, p.CreateResponse{ID: "id", Properties: secretOutputsWire("v", true)}, resp)
 	})
 
 	t.Run("update", func(t *testing.T) {
@@ -164,42 +166,43 @@ func TestSecretOutputs(t *testing.T) {
 		resp, err := secretOutputsProvider(t).Update(p.UpdateRequest{
 			ID:     "id",
 			Urn:    urn("SecretOutputs", "update"),
-			State:  publicSecretOutputsState("old"),
+			State:  secretOutputsWire("old", false),
 			Inputs: inputs,
 		})
 		require.NoError(t, err)
-		assert.Equal(t, expectedSecretOutputsState("v"), resp.Properties)
+		assert.Equal(t, p.UpdateResponse{Properties: secretOutputsWire("v", true)}, resp)
 	})
 
 	t.Run("read", func(t *testing.T) {
 		t.Parallel()
-		resp, err := secretOutputsProvider(t).Read(p.ReadRequest{
-			ID:         "id",
-			Urn:        urn("SecretOutputs", "read"),
-			Properties: publicSecretOutputsState("v"),
-			Inputs:     inputs,
-		})
-		require.NoError(t, err)
-		assert.Equal(t, p.ReadResponse{
-			ID:         "id",
-			Properties: expectedSecretOutputsState("v"),
-			Inputs:     inputs,
-		}, resp)
+		for _, typ := range []string{"SecretOutputs", "SecretOutputsDefaultRead"} {
+			resp, err := secretOutputsProvider(t).Read(p.ReadRequest{
+				ID:         "id",
+				Urn:        urn(typ, "read"),
+				Properties: secretOutputsWire("v", false),
+				Inputs:     inputs,
+			})
+			require.NoError(t, err)
+			assert.Equal(t, p.ReadResponse{
+				ID:         "id",
+				Properties: secretOutputsWire("v", true),
+				Inputs:     inputs,
+			}, resp, typ)
+		}
 	})
 
-	t.Run("default-read", func(t *testing.T) {
+	// NeverSecret on a field overrides the field's own secret tag, but not the secret tags of
+	// fields nested inside other outputs.
+	t.Run("never-secret", func(t *testing.T) {
 		t.Parallel()
-		resp, err := secretOutputsProvider(t).Read(p.ReadRequest{
-			ID:         "id",
-			Urn:        urn("SecretOutputsDefaultRead", "read"),
-			Properties: publicSecretOutputsState("v"),
-			Inputs:     inputs,
+		resp, err := secretOutputsProvider(t).Create(p.CreateRequest{
+			Urn:        urn("SecretOutputsNeverSecret", "create"),
+			Properties: inputs,
 		})
 		require.NoError(t, err)
-		assert.Equal(t, p.ReadResponse{
+		assert.Equal(t, p.CreateResponse{
 			ID:         "id",
-			Properties: expectedSecretOutputsState("v"),
-			Inputs:     inputs,
+			Properties: secretOutputsWire("v", true).Set("token", property.New("t-v")),
 		}, resp)
 	})
 }
