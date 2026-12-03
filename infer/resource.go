@@ -1351,7 +1351,7 @@ func (rc *derivedResourceController[R, I, O]) Create(
 
 	return p.CreateResponse{
 		ID:         inferResp.ID,
-		Properties: resource.FromResourcePropertyValue(resource.NewProperty(m)).AsMap(),
+		Properties: applySecrets[O](m),
 	}, err
 }
 
@@ -1401,8 +1401,8 @@ func (rc *derivedResourceController[R, I, O]) Read(
 		// We now just return them as is.
 		return p.ReadResponse{
 			ID:         req.ID,
-			Properties: req.Properties,
-			Inputs:     req.Inputs,
+			Properties: applySecrets[O](resource.ToResourcePropertyValue(property.New(req.Properties)).ObjectValue()),
+			Inputs:     applySecrets[I](resource.ToResourcePropertyValue(property.New(req.Inputs)).ObjectValue()),
 		}, nil
 	}
 	inferResp, err := read.Read(ctx, ReadRequest[I, O]{
@@ -1452,8 +1452,8 @@ func (rc *derivedResourceController[R, I, O]) Read(
 
 	return p.ReadResponse{
 		ID:         inferResp.ID,
-		Properties: resource.FromResourcePropertyValue(resource.NewProperty(s)).AsMap(),
-		Inputs:     resource.FromResourcePropertyValue(resource.NewProperty(i)).AsMap(),
+		Properties: applySecrets[O](s),
+		Inputs:     applySecrets[I](i),
 	}, nil
 }
 
@@ -1521,7 +1521,7 @@ func (rc *derivedResourceController[R, I, O]) Update(
 	)
 
 	return p.UpdateResponse{
-		Properties: resource.FromResourcePropertyValue(resource.NewProperty(m)).AsMap(),
+		Properties: applySecrets[O](m),
 	}, nil
 }
 
