@@ -1343,6 +1343,7 @@ func (rc *derivedResourceController[R, I, O]) Create(
 		return p.CreateResponse{}, fmt.Errorf("encoding resource properties: %w", err)
 	}
 
+	m = withSecrets[O](m)
 	setDeps, err := getDependencies(r, &input, &inferResp.Output, true /* isCreate */, req.DryRun)
 	if err != nil {
 		return p.CreateResponse{}, err
@@ -1401,8 +1402,8 @@ func (rc *derivedResourceController[R, I, O]) Read(
 		// We now just return them as is.
 		return p.ReadResponse{
 			ID:         req.ID,
-			Properties: req.Properties,
-			Inputs:     req.Inputs,
+			Properties: applySecrets[O](resource.ToResourcePropertyValue(property.New(req.Properties)).ObjectValue()),
+			Inputs:     applySecrets[I](resource.ToResourcePropertyValue(property.New(req.Inputs)).ObjectValue()),
 		}, nil
 	}
 	inferResp, err := read.Read(ctx, ReadRequest[I, O]{
@@ -1443,6 +1444,7 @@ func (rc *derivedResourceController[R, I, O]) Read(
 		return p.ReadResponse{}, err
 	}
 
+	i, s = withSecrets[I](i), withSecrets[O](s)
 	setDeps, err := getDependencies(r, &inferResp.Inputs, &inferResp.State,
 		false /* isCreate */, false /* isPreview */)
 	if err != nil {
@@ -1510,6 +1512,7 @@ func (rc *derivedResourceController[R, I, O]) Update(
 	if err != nil {
 		return p.UpdateResponse{}, err
 	}
+	m = withSecrets[O](m)
 	setDeps, err := getDependencies(r, &news, &inferResp.Output, false /* isCreate */, req.DryRun)
 	if err != nil {
 		return p.UpdateResponse{}, err
