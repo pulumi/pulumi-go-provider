@@ -398,7 +398,7 @@ type ReadRequest struct {
 var ErrResourceMissing = errors.New("resource does not exist")
 
 type ReadResponse struct {
-	ID         string       // the ID of the resource read back (to report a missing one, return [ErrResourceMissing]).
+	ID         string       // the ID of the resource read back.
 	Properties property.Map // the state of the resource read from the live environment.
 	Inputs     property.Map // the inputs for this resource that would be returned from Check.
 
@@ -518,6 +518,7 @@ type Provider struct {
 	Check  func(context.Context, CheckRequest) (CheckResponse, error)
 	Diff   func(context.Context, DiffRequest) (DiffResponse, error)
 	Create func(context.Context, CreateRequest) (CreateResponse, error)
+	// Read may return [ErrResourceMissing], possibly wrapped, to report that the resource doesn't exist.
 	Read   func(context.Context, ReadRequest) (ReadResponse, error)
 	Update func(context.Context, UpdateRequest) (UpdateResponse, error)
 	Delete func(context.Context, DeleteRequest) error

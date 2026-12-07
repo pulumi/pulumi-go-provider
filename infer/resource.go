@@ -242,7 +242,7 @@ type ReadResponse[I, O any] struct {
 }
 
 // ErrResourceMissing is returned from [CustomRead] to report that the resource doesn't exist.
-// Only Read gives it a special meaning.
+// Only [CustomRead] gives it a special meaning.
 var ErrResourceMissing = p.ErrResourceMissing
 
 // CustomRead describes resource that can recover its state from the provider.
