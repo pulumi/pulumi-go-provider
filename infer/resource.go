@@ -241,11 +241,17 @@ type ReadResponse[I, O any] struct {
 	State O
 }
 
+// ErrResourceMissing is returned from [CustomRead] to report that the resource doesn't exist.
+// Only [CustomRead] gives it a special meaning.
+var ErrResourceMissing = p.ErrResourceMissing
+
 // CustomRead describes resource that can recover its state from the provider.
 //
 // If CustomRead is not implemented, it will default to checking that the inputs and state
 // fit into I and O respectively. If they do, then the values will be returned as is.
 // Otherwise an error will be returned.
+//
+// To report that the resource doesn't exist, return [ErrResourceMissing].
 //
 // Example:
 // TODO - Probably something to do with the file system.
@@ -1433,6 +1439,11 @@ func (rc *derivedResourceController[R, I, O]) Read(
 		}(err)
 	} else if err != nil {
 		return p.ReadResponse{}, err
+	}
+
+	if err == nil && inferResp.ID == "" {
+		p.GetLogger(ctx).Warning("Read returned an empty ID. This is likely a provider bug: " +
+			"to report that the resource doesn't exist, return infer.ErrResourceMissing.")
 	}
 
 	i, err := inputEncoder.Encode(inferResp.Inputs)

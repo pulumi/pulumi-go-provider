@@ -393,8 +393,12 @@ type ReadRequest struct {
 	Inputs     property.Map  // the current inputs, if any (only populated during refresh).
 }
 
+// ErrResourceMissing is returned from [Provider].Read to report that the resource doesn't exist.
+// It may be wrapped, and the ReadResponse is then ignored. Only Read gives it a special meaning.
+var ErrResourceMissing = errors.New("resource does not exist")
+
 type ReadResponse struct {
-	ID         string       // the ID of the resource read back (or empty if missing).
+	ID         string       // the ID of the resource read back.
 	Properties property.Map // the state of the resource read from the live environment.
 	Inputs     property.Map // the inputs for this resource that would be returned from Check.
 
@@ -514,6 +518,7 @@ type Provider struct {
 	Check  func(context.Context, CheckRequest) (CheckResponse, error)
 	Diff   func(context.Context, DiffRequest) (DiffResponse, error)
 	Create func(context.Context, CreateRequest) (CreateResponse, error)
+	// Read may return [ErrResourceMissing], possibly wrapped, to report that the resource doesn't exist.
 	Read   func(context.Context, ReadRequest) (ReadResponse, error)
 	Update func(context.Context, UpdateRequest) (UpdateResponse, error)
 	Delete func(context.Context, DeleteRequest) error
@@ -1306,6 +1311,9 @@ func (p *provider) Read(ctx context.Context, req *rpc.ReadRequest) (*rpc.ReadRes
 		Properties: propMap,
 		Inputs:     inputMap,
 	})
+	if errors.Is(err, ErrResourceMissing) {
+		return &rpc.ReadResponse{}, nil
+	}
 	if initFailed := r.PartialState; initFailed != nil {
 		props, propErr := p.asStruct(r.Properties)
 		inputs, inputsErr := p.asStruct(r.Inputs)
