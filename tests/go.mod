@@ -9,8 +9,8 @@ require (
 	github.com/pulumi/providertest v0.8.0
 	github.com/pulumi/pulumi-go-provider v1.8.1
 	github.com/pulumi/pulumi-random/sdk/v4 v4.21.6
-	github.com/pulumi/pulumi/pkg/v3 v3.279.0
-	github.com/pulumi/pulumi/sdk/v3 v3.279.0
+	github.com/pulumi/pulumi/pkg/v3 v3.280.0
+	github.com/pulumi/pulumi/sdk/v3 v3.280.0
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/protobuf v1.36.12
 )
@@ -48,7 +48,7 @@ require (
 	github.com/charmbracelet/bubbles v1.0.0 // indirect
 	github.com/charmbracelet/bubbletea v1.3.10 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
-	github.com/charmbracelet/lipgloss v1.1.0 // indirect
+	github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834 // indirect
 	github.com/charmbracelet/x/ansi v0.11.9 // indirect
 	github.com/charmbracelet/x/cellbuf v0.0.15 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
