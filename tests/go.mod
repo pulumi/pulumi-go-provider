@@ -9,8 +9,8 @@ require (
 	github.com/pulumi/providertest v0.9.0
 	github.com/pulumi/pulumi-go-provider v1.8.1
 	github.com/pulumi/pulumi-random/sdk/v4 v4.21.6
-	github.com/pulumi/pulumi/pkg/v3 v3.280.0
-	github.com/pulumi/pulumi/sdk/v3 v3.280.0
+	github.com/pulumi/pulumi/pkg/v3 v3.281.0
+	github.com/pulumi/pulumi/sdk/v3 v3.281.0
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/protobuf v1.36.12
 )
