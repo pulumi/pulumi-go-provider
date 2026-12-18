@@ -31,9 +31,6 @@ on:
         default: ""
         required: false
         type: string
-    secrets:
-      PULUMI_ACCESS_TOKEN: {required: false}
-      CODECOV_TOKEN: {required: false}
 
 env:
   PULUMI_LIVE_TEST: ${{ inputs.live-test }}
