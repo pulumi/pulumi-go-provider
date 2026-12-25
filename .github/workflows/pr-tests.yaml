@@ -13,6 +13,3 @@ jobs:
     uses: ./.github/workflows/stage-test.yml
     with:
       live-test: true
-    secrets:
-      PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
-      CODECOV_TOKEN:       ${{ secrets.CODECOV_TOKEN }}
