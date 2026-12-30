@@ -121,6 +121,30 @@ func TestRoundtripIn(t *testing.T) {
 	})
 }
 
+func TestUnknownArchiveRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	type nested struct {
+		Code *r.Archive `pulumi:"code"`
+	}
+	testRoundTrip[struct {
+		Pointer *r.Archive            `pulumi:"pointer"`
+		Value   r.Archive             `pulumi:"value"`
+		Nested  nested                `pulumi:"nested"`
+		ByName  map[string]*r.Archive `pulumi:"byName"`
+		List    []r.Archive           `pulumi:"list"`
+	}](t, func() r.PropertyMap {
+		unknown := r.MakeComputed(r.NewStringProperty(""))
+		return r.PropertyMap{
+			"pointer": unknown,
+			"value":   unknown,
+			"nested":  r.NewObjectProperty(r.PropertyMap{"code": r.MakeSecret(unknown)}),
+			"byName":  r.NewObjectProperty(r.PropertyMap{"code": unknown}),
+			"list":    r.NewArrayProperty([]r.PropertyValue{unknown}),
+		}
+	})
+}
+
 func TestDecodeAssets(t *testing.T) {
 	t.Parallel()
 

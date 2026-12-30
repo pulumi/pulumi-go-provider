@@ -287,6 +287,13 @@ func (e *ende) walk(
 	case reflect.Map:
 		return e.walkMap(v, path, elemType, alignTypes)
 	case reflect.Struct:
+		if alignTypes && typ == reflect.TypeFor[resource.Archive]() {
+			// The mapper requires the archive signature even for an unknown value.
+			// Its JSON tag is invisible to the Pulumi field walk below.
+			return resource.NewObjectProperty(resource.PropertyMap{
+				sig.Key: resource.NewStringProperty(sig.ArchiveSig),
+			})
+		}
 		result := resource.PropertyMap{}
 		if v.IsObject() {
 			result = v.ObjectValue().Copy()
