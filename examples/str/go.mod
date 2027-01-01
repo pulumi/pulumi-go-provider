@@ -7,7 +7,7 @@ replace github.com/pulumi/pulumi-go-provider => ../..
 require (
 	github.com/blang/semver v3.5.1+incompatible
 	github.com/pulumi/pulumi-go-provider v1.8.1
-	github.com/pulumi/pulumi/sdk/v3 v3.283.0
+	github.com/pulumi/pulumi/sdk/v3 v3.284.0
 	github.com/stretchr/testify v1.12.1
 )
 
@@ -40,7 +40,7 @@ require (
 	github.com/go-git/gcfg/v2 v2.0.2 // indirect
 	github.com/go-git/go-billy/v6 v6.0.0-beta.1 // indirect
 	github.com/go-git/go-git/v6 v6.0.0-beta.1 // indirect
-	github.com/go-jose/go-jose/v4 v4.1.8 // indirect
+	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
@@ -79,8 +79,8 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/pkg/term v1.1.0 // indirect
 	github.com/pulumi/appdash v0.0.0-20231130102222-75f619a67231 // indirect
-	github.com/pulumi/pulumi-cloud-sdk/go v1.20261224.0 // indirect
-	github.com/pulumi/pulumi/pkg/v3 v3.283.0 // indirect
+	github.com/pulumi/pulumi-cloud-sdk/go v1.20261230.0 // indirect
+	github.com/pulumi/pulumi/pkg/v3 v3.284.0 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/rogpeppe/go-internal v1.14.1 // indirect
 	github.com/sabhiram/go-gitignore v0.0.0-20210923224102-525f6e181f06 // indirect
